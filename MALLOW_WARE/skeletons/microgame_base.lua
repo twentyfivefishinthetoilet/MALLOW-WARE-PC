@@ -5,6 +5,7 @@ MICROGAME = {}
 MICROGAME.__index = MICROGAME
 
 MICRO_STATES = {
+    mg_command = 0,
     mg_init = 1, mg_playing = 2,
     mg_win = 3, mg_lose = 4,
     mg_cleanup = 5, mg_swap = 6,

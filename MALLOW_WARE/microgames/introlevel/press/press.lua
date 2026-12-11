@@ -20,7 +20,7 @@ PRESS.init = function(self)
     self.key_to_press = string.char(math.random(97, 122))
     -- default variables
     self.counter = 0
-    self.mg_state = MICRO_STATES.mg_playing
+    self.mg_state = MICRO_STATES.mg_command
     self.bomb_state = 1
     self.progress = 0
     self.random_offset = math.random(-10, 10)
@@ -29,7 +29,7 @@ PRESS.init = function(self)
     self.duration = 1.5
 end
 
-function handle_bomb(startx, starty)
+local function handle_bomb(startx, starty)
     local t = fall_timer / fall_duration
     local fall_offset = fall_height * (1 - t * t)
 
@@ -94,8 +94,14 @@ PRESS.update = function(self)
         end
 
     elseif self.mg_state == MICRO_STATES.mg_win then
-        if self.counter >= 3.5 then
+        if self.counter >= 2.5 then
             self.mg_state = MICRO_STATES.mg_cleanup
+            self.counter = 0
+        end
+
+    elseif self.mg_state == MICRO_STATES.mg_command then
+        if self.counter >= 2 then
+            self.mg_state = MICRO_STATES.mg_playing
             self.counter = 0
         end
 
@@ -110,7 +116,7 @@ end
 PRESS.draw = function(self)
     love.graphics.setBackgroundColor(0,0,0,1)
     love.graphics.setColor(1,1,1,1)
-
+    
     if self.mg_state == MICRO_STATES.mg_playing then
         EXTRA_GRAPHICS.better_print("press " .. self.key_to_press, 100, 100, 4, {1, 1, 1, 1})
         EXTRA_GRAPHICS.better_image(wunkus, 750, 750, 0.5, 0.5, {1,1,1,1})
@@ -119,6 +125,10 @@ PRESS.draw = function(self)
         EXTRA_GRAPHICS.better_print("YOU WIN!", 100, 100, 4, {EXTRA_GRAPHICS.set_rainbow(color_timer * 2)})
         local sx, sy = EXTRA_GRAPHICS.handle_stretch(squash_stretch_timer, 12, 0.2)
         EXTRA_GRAPHICS.better_image(wunkus, 750, 750, sx - 0.5, sy - 0.5, {EXTRA_GRAPHICS.set_rainbow(color_timer * 2)})
+        love.graphics.setColor(EXTRA_GRAPHICS.set_rainbow(color_timer * 2))
+        love.graphics.draw(wunkus, 1000, 800, 10, sx - 0.35, sy - 0.35)
+        love.graphics.draw(wunkus, 1500, 500, 20, sx - 0.35, sy - 0.35)
+        love.graphics.draw(wunkus, 500, 200, -45, sx - 0.35, sy - 0.35)
 
     elseif self.mg_state == MICRO_STATES.mg_lose then
         EXTRA_GRAPHICS.better_print("YOU LOSE!", 100, 100, 4, {1, 1, 1, 1})
@@ -130,5 +140,5 @@ PRESS.draw = function(self)
         EXTRA_GRAPHICS.better_print("intermission...", 100, 100, 4, {EXTRA_GRAPHICS.set_rainbow(color_timer * 2)})
     end
 
-    if self.mg_state ~= MICRO_STATES.mg_cleanup and self.mg_state ~= MICRO_STATES.mg_swap then handle_bomb(100, 980) end
+    if self.mg_state ~= MICRO_STATES.mg_cleanup and self.mg_state ~= MICRO_STATES.mg_swap and self.mg_state ~= MICRO_STATES.mg_command then handle_bomb(125, 980) end
 end

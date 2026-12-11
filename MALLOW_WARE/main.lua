@@ -14,30 +14,33 @@ local current_mg = 0
 
 local prev_state = nil
 
-lives = 4
-points = 0
-game_over = false
+local lives = 4
+local points = 0
+local game_over = false
 
-game_speed = {
+local game_speed = {
     1.0, 1.20, 1.30
 }
-speed_index = 1
+local speed_index = 1
 
-faster_cutscene_timer = 0
-faster_cutscene_duration = 2.0
-played_faster_cutscene = false
-faster_cutscene_active = false
+local faster_cutscene_timer = 0
+local faster_cutscene_duration = 2.0
+local played_faster_cutscene = false
+local faster_cutscene_active = false
 
-intermission_frame_timer = 0
-intermission_frame = 0
+local intermission_frame_timer = 0
+local intermission_frame = 0
 
-mallow_intermission_frame_timer = 0
-mallow_intermission_frame = 0
+local mallow_intermission_frame_timer = 0
+local mallow_intermission_frame = 0
 
-zoom_factor = {
+local start_screen = true
+local just_started = false
+
+local zoom_factor = {
     1.0, 1.25, 1.35
 }
-zoom_index = 1
+local zoom_index = 1
 
 function cinematic_border(speed_index)
     local width = love.graphics.getWidth()
@@ -137,12 +140,16 @@ function love.load()
 
     -- other
     current_mg = math.random(#ALL_MG)
+    ALL_MG[current_mg]:init()
+    ALL_MG[current_mg].duration = ALL_MG[current_mg].duration / game_speed[speed_index]
+    just_started = true
+    prev_state = nil
 end
 
 function love.update(dt)
-    if not game_over then
-        color_timer = color_timer + dt * 4
-        squash_stretch_timer = squash_stretch_timer + dt
+    color_timer = color_timer + dt * 4
+    squash_stretch_timer = squash_stretch_timer + dt
+    if not game_over and not start_screen then
         if points > 3 then faster_cutscene_timer = faster_cutscene_timer + dt end
 
         if not ALL_MG[current_mg].init_ran then
@@ -165,7 +172,7 @@ function love.update(dt)
         end
         prev_state = ALL_MG[current_mg].mg_state
 
-        if ALL_MG[current_mg].mg_state == MICRO_STATES.mg_cleanup then
+        if ALL_MG[current_mg].mg_state == MICRO_STATES.mg_cleanup or ALL_MG[current_mg].mg_state == MICRO_STATES.mg_command or just_started then
             -- character animation frame handling 
             -- seriously, make a level library (and an animation one while you're at it)
             intermission_frame_timer = intermission_frame_timer + dt
@@ -212,16 +219,43 @@ function love.update(dt)
         end
         if not game_over and ALL_MG[current_mg].mg_state == MICRO_STATES.mg_swap then
             current_mg = math.random(#ALL_MG)
-            ALL_MG[current_mg].init_ran = false
+            ALL_MG[current_mg]:init()
+            ALL_MG[current_mg].duration = ALL_MG[current_mg].duration / game_speed[speed_index]
+            prev_state = nil
         end
     end
+    if not game_over and start_screen then
+        if love.keyboard.isDown("space") then
+            just_started = true
+            start_screen = false
+
+            current_mg = math.random(#ALL_MG)
+            ALL_MG[current_mg]:init()
+            prev_state = nil
+        end
+    end
+    if game_over and not start_screen then
+        if love.keyboard.isDown("space") then
+            points = 0
+            lives = 4
+            just_started = true
+            game_over = false
+            start_screen = false
+        end
+    end
+
 end
 
 function love.draw()
     -- actually drawing stuff
-    if not game_over then 
-        ALL_MG[current_mg]:draw()
-        if ALL_MG[current_mg].mg_state == MICRO_STATES.mg_cleanup then
+    if not game_over and not start_screen then
+        local mg = ALL_MG[current_mg]
+        local in_command = mg.mg_state == MICRO_STATES.mg_command
+        local in_cleanup = mg.mg_state == MICRO_STATES.mg_cleanup
+
+        if not in_command then mg:draw() end
+
+        if in_cleanup or in_command then
             love.graphics.setColor(1,1,1,1)
             love.graphics.draw(intro_level_assets.bg.sky, 0, 0, 0, 1, 1)
             storefronts:draw()
@@ -229,15 +263,18 @@ function love.draw()
             handle_characters()
             cinematic_border(speed_index)
             handle_lives(525, 1000, lives)
-            EXTRA_GRAPHICS.better_print(points, 10,10, 3, {1,1,1,1})
+            EXTRA_GRAPHICS.better_print(points, 10, 10, 3, {1,1,1,1})
 
-            if faster_cutscene_active then
-                -- EXTRA_GRAPHICS.better_print("FASTER!", 700, 350, 5, {0,0,0, 0.85})
+            if in_command then
+                EXTRA_GRAPHICS.better_print(mg.command, 100, 100, 4, {1,1,1,1})
             end
         end
-    else 
+    elseif start_screen and not game_over then
+        EXTRA_GRAPHICS.better_print("PRESS [SPACE] TO START!!!", 250, 100, "I WANT BIGGER!", {EXTRA_GRAPHICS.set_rainbow(color_timer)})
+    else
         EXTRA_GRAPHICS.better_print("GAME OVER!", 100, 100, 4, {1,1,1,1})
         EXTRA_GRAPHICS.better_print("final score: " .. points, 100, 175, 3, {1,1,1,1})
+        EXTRA_GRAPHICS.better_print("PRESS [SPACE] TO START!!!", 100, 245, 3, {EXTRA_GRAPHICS.set_rainbow(color_timer)})
     end
 
     -- moved down here so mouse is always on top
