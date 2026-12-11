@@ -208,18 +208,18 @@ VOYAGE.draw = function(self)
         love.graphics.draw(self.assets.dialogue.player.options, love.graphics.getWidth() - 479, -25)
 
         -- 386, 255
-        love.graphics.draw(self.current_npc_state, 386, 255 + 25, 0, 0.85, 0.85)
+        love.graphics.draw(self.current_npc_state, 386, 255 + 100, 0, 0.85, 0.85)
         -- 1060, 112
-        love.graphics.draw(self.current_player_state, 1060, 112 + 25, 0, 0.85, 0.85)
+        love.graphics.draw(self.current_player_state, 1060, 112 + 50, 0, 0.85, 0.85)
 
     elseif self.mg_state == MICRO_STATES.mg_win then
         love.graphics.draw(self.assets.dialogue.npc.happy, 0, -25)
         love.graphics.draw(self.assets.dialogue.player.up, love.graphics.getWidth() - 479, -25)
 
         -- 386, 255
-        love.graphics.draw(self.current_npc_state, 386, 255 + 25, 0, 0.85, 0.85)
+        love.graphics.draw(self.current_npc_state, 386, 255 + 100, 0, 0.85, 0.85)
         -- 1060, 112
-        love.graphics.draw(self.current_player_state, 1060, 112 + 25, 0, 0.85, 0.85)
+        love.graphics.draw(self.current_player_state, 1060, 112 + 50, 0, 0.85, 0.85)
     elseif self.mg_state == MICRO_STATES.mg_lose then
         love.graphics.draw(self.assets.dialogue.npc.sad, 0, -25)
         if self.timeout then
@@ -228,10 +228,10 @@ VOYAGE.draw = function(self)
             love.graphics.draw(self.assets.dialogue.player.down, love.graphics.getWidth() - 479, -25)
         end
         -- 386, 255
-        love.graphics.draw(self.current_npc_state, 386, 255 + 25, 0, 0.85, 0.85)
+        love.graphics.draw(self.current_npc_state, 386, 255 + 100, 0, 0.85, 0.85)
         -- 1060, 112
-        love.graphics.draw(self.current_player_state, 1060, 112 + 25, 0, 0.85, 0.85)
+        love.graphics.draw(self.current_player_state, 1060, 112 + 50, 0, 0.85, 0.85)
     end
 
-    if self.mg_state ~= MICRO_STATES.mg_cleanup and self.mg_state ~= MICRO_STATES.mg_swap and self.mg_state ~= MICRO_STATES.mg_command then handle_bomb(125, 980) end
+    if self.mg_state ~= MICRO_STATES.mg_cleanup and self.mg_state ~= MICRO_STATES.mg_swap and self.mg_state ~= MICRO_STATES.mg_lose and self.mg_state ~= MICRO_STATES.mg_win then handle_bomb(125, 980) end
 end
