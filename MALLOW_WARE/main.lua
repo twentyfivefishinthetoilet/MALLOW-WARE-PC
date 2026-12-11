@@ -266,7 +266,7 @@ function love.draw()
             EXTRA_GRAPHICS.better_print(points, 10, 10, 3, {1,1,1,1})
 
             if in_command then
-                EXTRA_GRAPHICS.better_print(mg.command, 100, 100, 4, {1,1,1,1})
+                EXTRA_GRAPHICS.better_print(mg.command, 750, 500, "I WANT BIGGER!", {0,0,0,1})
             end
         end
     elseif start_screen and not game_over then
