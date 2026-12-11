@@ -1,7 +1,7 @@
 BASE = require("skeletons.microgame_base")
 IMPORTED_EXTRA_GRAPHICS = require("include.extra_graphics")
 
-PRESS = MICROGAME:new("press_key", "PRESS!", 2)
+PRESS = MICROGAME:new("press_key", "PRESS!", 1.5)
 
 local color_timer = 0
 local squash_stretch_timer = 0
@@ -9,7 +9,7 @@ local squash_stretch_timer = 0
 -- fall height, duration
 local fall_timer = 0
 local fall_height = 200 -- px
-local fall_duration = 0.3-- seconds
+local fall_duration = 0.3 -- seconds
 
 PRESS.init = function(self)
     -- loading assets
@@ -26,7 +26,7 @@ PRESS.init = function(self)
     self.random_offset = math.random(-10, 10)
     self.init_ran = true
     self.win = false
-    self.duration = 2
+    self.duration = 1.5
 end
 
 function handle_bomb(startx, starty)

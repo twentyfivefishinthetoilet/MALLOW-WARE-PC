@@ -28,6 +28,28 @@ faster_cutscene_duration = 2.0
 played_faster_cutscene = false
 faster_cutscene_active = false
 
+intermission_frame_timer = 0
+intermission_frame = 0
+
+mallow_intermission_frame_timer = 0
+mallow_intermission_frame = 0
+
+zoom_factor = {
+    1.0, 1.25, 1.35
+}
+zoom_index = 1
+
+function cinematic_border(speed_index)
+    local width = love.graphics.getWidth()
+    local height = love.graphics.getHeight()
+    local border_height = 25 * (zoom_factor[speed_index] * 2.5)
+
+    love.graphics.setColor(0, 0, 0, 1)
+    love.graphics.rectangle("fill", 0, 0, width, border_height)
+    love.graphics.rectangle("fill", 0, height - border_height*1.5, width, border_height*1.5)
+    love.graphics.setColor(1, 1, 1, 1)
+end
+
 function handle_mouse(sprite_num, rotation)
     -- sprite changing for the mouse, 0 for hiding the mouse
     local mouse_x, mouse_y = love.mouse.getPosition()
@@ -53,8 +75,8 @@ end
 
 function handle_characters()
     local sx, sy = EXTRA_GRAPHICS.handle_stretch(squash_stretch_timer, 10*game_speed[speed_index], 0.025)
-    EXTRA_GRAPHICS.better_image(intro_level_assets.characters.mallow.walk_1, 450, intro_level_assets.bg.sidewalk:getHeight() - 150, 1, sy, {1,1,1,1})
-    EXTRA_GRAPHICS.better_image(intro_level_assets.characters.big_moneys.frolick_1, 1500, intro_level_assets.bg.sidewalk:getHeight() - 150, 1, sy, {1,1,1,1})
+    EXTRA_GRAPHICS.better_image(intro_level_assets.characters.mallow[mallow_intermission_frame + 1], 450 * zoom_factor[speed_index], intro_level_assets.bg.sidewalk:getHeight() * zoom_factor[speed_index] - 150, 1*zoom_factor[speed_index], sy*zoom_factor[speed_index], {1,1,1,1})
+    EXTRA_GRAPHICS.better_image(intro_level_assets.characters.big_moneys[intermission_frame + 1], 1500 / zoom_factor[speed_index], intro_level_assets.bg.sidewalk:getHeight() * zoom_factor[speed_index] - 150 , 1*zoom_factor[speed_index], sy*zoom_factor[speed_index], {1,1,1,1})
 end
 
 function love.load()
@@ -66,7 +88,8 @@ function love.load()
         small = love.graphics.newFont("assets/fonts/comic-sans-ms-font-family/COMIC.TTF", 16),
         medium = love.graphics.newFont("assets/fonts/comic-sans-ms-font-family/COMIC.TTF", 24),
         large = love.graphics.newFont("assets/fonts/comic-sans-ms-font-family/COMIC.TTF", 36),
-        xlarge = love.graphics.newFont("assets/fonts/comic-sans-ms-font-family/COMIC.TTF", 52)
+        xlarge = love.graphics.newFont("assets/fonts/comic-sans-ms-font-family/COMIC.TTF", 52),
+        EVEN_BIGGER = love.graphics.newFont("assets/fonts/comic-sans-ms-font-family/COMIC.TTF", 100),
     }
 
     mouse = {
@@ -88,10 +111,18 @@ function love.load()
         },
         characters = {
             mallow = {
-                walk_1 = love.graphics.newImage("microgames/introlevel/press/assets/characters/mallow/mallow_1.png")
+                love.graphics.newImage("microgames/introlevel/press/assets/characters/mallow/mallow_1.png"),
+                love.graphics.newImage("microgames/introlevel/press/assets/characters/mallow/mallow_2.png"),
+                love.graphics.newImage("microgames/introlevel/press/assets/characters/mallow/mallow_3.png"),
+                love.graphics.newImage("microgames/introlevel/press/assets/characters/mallow/mallow_4.png"),
             },
             big_moneys = {
-                frolick_1 = love.graphics.newImage("microgames/introlevel/press/assets/characters/big_moneys/big_moneys_1.png")
+                love.graphics.newImage("microgames/introlevel/press/assets/characters/big_moneys/big_moneys_1.png"),
+                love.graphics.newImage("microgames/introlevel/press/assets/characters/big_moneys/big_moneys_2.png"),
+                love.graphics.newImage("microgames/introlevel/press/assets/characters/big_moneys/big_moneys_3.png"),
+                love.graphics.newImage("microgames/introlevel/press/assets/characters/big_moneys/big_moneys_4.png"),
+                love.graphics.newImage("microgames/introlevel/press/assets/characters/big_moneys/big_moneys_5.png"),
+                love.graphics.newImage("microgames/introlevel/press/assets/characters/big_moneys/big_moneys_6.png"),
             }
         }
     }
@@ -135,14 +166,40 @@ function love.update(dt)
         prev_state = ALL_MG[current_mg].mg_state
 
         if ALL_MG[current_mg].mg_state == MICRO_STATES.mg_cleanup then
+            -- character animation frame handling 
+            -- seriously, make a level library (and an animation one while you're at it)
+            intermission_frame_timer = intermission_frame_timer + dt
+
+            local frame_duration = 0.15 / game_speed[speed_index]
+
+            if intermission_frame == 1 or intermission_frame == 3 then
+                frame_duration = 0.20 / game_speed[speed_index]
+            end
+
+            if intermission_frame_timer >= frame_duration then
+                intermission_frame = (intermission_frame + 1) % 6
+                intermission_frame_timer = 0
+            end
+
+            mallow_intermission_frame_timer = mallow_intermission_frame_timer + dt
+
+            if mallow_intermission_frame_timer >= 0.15 / game_speed[speed_index] then
+                mallow_intermission_frame = mallow_intermission_frame + 1
+                mallow_intermission_frame = (mallow_intermission_frame % 4)
+                mallow_intermission_frame_timer = 0
+            end
+
             storefronts:update(dt)
             sidewalk:update(dt)
+
             -- FASTER!!!!!!
             if points >= speed_index * 3 and speed_index < #game_speed then
                 faster_cutscene_active = true
                 faster_cutscene_timer = 0
 
                 speed_index = speed_index + 1
+                sidewalk.speed = sidewalk.speed * game_speed[speed_index]
+                storefronts.speed = storefronts.speed * game_speed[speed_index]
             end
             if faster_cutscene_active then
                 faster_cutscene_timer = faster_cutscene_timer + dt
@@ -170,11 +227,12 @@ function love.draw()
             storefronts:draw()
             sidewalk:draw()
             handle_characters()
+            cinematic_border(speed_index)
             handle_lives(525, 1000, lives)
-            EXTRA_GRAPHICS.better_print(points, 1850, 20, 4, {0,0,0,1})
+            EXTRA_GRAPHICS.better_print(points, 10,10, 3, {1,1,1,1})
 
             if faster_cutscene_active then
-                EXTRA_GRAPHICS.better_print("FASTER!", 850, 350, 4, {0,0,0,1})
+                -- EXTRA_GRAPHICS.better_print("FASTER!", 700, 350, 5, {0,0,0, 0.85})
             end
         end
     else 

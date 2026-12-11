@@ -18,6 +18,8 @@ EXTRA_GRAPHICS = {
             love.graphics.setFont(comic_sans.large)
         elseif font == "xlarge" or font == 4 then
             love.graphics.setFont(comic_sans.xlarge)
+        elseif font == "I WANT BIGGER!" or font == 5 then
+            love.graphics.setFont(comic_sans.EVEN_BIGGER)
         else
             error("[better_print] not a valid font (1-4)")
         end
