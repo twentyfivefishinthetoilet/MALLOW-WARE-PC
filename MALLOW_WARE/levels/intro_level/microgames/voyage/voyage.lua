@@ -11,6 +11,8 @@ local fall_timer = 0
 local fall_height = 200 -- px
 local fall_duration = 0.3 -- seconds
 
+local base_dir = "levels/intro_level/microgames/voyage/"
+
 local function release_assets(assets)
     for _, asset in pairs(assets) do
         if type(asset) == "table" then
@@ -26,28 +28,28 @@ VOYAGE.init = function(self)
     -- note to self: DESTROY DURING CLEANUP!!!!
     -- ...there's no assets to load here. 
     self.assets = {
-        background = love.graphics.newImage("microgames/introlevel/voyage/assets/background.png"),
+        background = love.graphics.newImage(base_dir .. "assets/background.png"),
         player = {
-            idle = love.graphics.newImage("microgames/introlevel/voyage/assets/player/idle.png"),
-            load = love.graphics.newImage("microgames/introlevel/voyage/assets/player/load.png"),
-            speak = love.graphics.newImage("microgames/introlevel/voyage/assets/player/speak.png"),
+            idle = love.graphics.newImage(base_dir .. "assets/player/idle.png"),
+            load = love.graphics.newImage(base_dir .. "assets/player/load.png"),
+            speak = love.graphics.newImage(base_dir .. "assets/player/speak.png"),
         },
         npc = {
-            idle = love.graphics.newImage("microgames/introlevel/voyage/assets/npc/npc_close.png"),
-            speak = love.graphics.newImage("microgames/introlevel/voyage/assets/npc/npc_speak.png"),
-            sad = love.graphics.newImage("microgames/introlevel/voyage/assets/npc/npc_sad.png"),
-            happy = love.graphics.newImage("microgames/introlevel/voyage/assets/npc/npc_happy.png")
+            idle = love.graphics.newImage(base_dir .. "assets/npc/npc_close.png"),
+            speak = love.graphics.newImage(base_dir .. "assets/npc/npc_speak.png"),
+            sad = love.graphics.newImage(base_dir .. "assets/npc/npc_sad.png"),
+            happy = love.graphics.newImage(base_dir .. "assets/npc/npc_happy.png")
         },
         dialogue = {
             player = {
-                options = love.graphics.newImage("microgames/introlevel/voyage/assets/dialogue_player/load.png"),
-                down = love.graphics.newImage("microgames/introlevel/voyage/assets/dialogue_player/down.png"),
-                up = love.graphics.newImage("microgames/introlevel/voyage/assets/dialogue_player/up.png")
+                options = love.graphics.newImage(base_dir .. "assets/dialogue_player/load.png"),
+                down = love.graphics.newImage(base_dir .. "assets/dialogue_player/down.png"),
+                up = love.graphics.newImage(base_dir .. "assets/dialogue_player/up.png")
             },
             npc = {
-                load = love.graphics.newImage("microgames/introlevel/voyage/assets/dialogue_npc/load.png"),
-                happy = love.graphics.newImage("microgames/introlevel/voyage/assets/dialogue_npc/happy.png"),
-                sad = love.graphics.newImage("microgames/introlevel/voyage/assets/dialogue_npc/sad.png")
+                load = love.graphics.newImage(base_dir .. "assets/dialogue_npc/load.png"),
+                happy = love.graphics.newImage(base_dir .. "assets/dialogue_npc/happy.png"),
+                sad = love.graphics.newImage(base_dir .. "assets/dialogue_npc/sad.png")
             }
         }
     }
@@ -233,5 +235,5 @@ VOYAGE.draw = function(self)
         love.graphics.draw(self.current_player_state, 1060, 112 + 50, 0, 0.85, 0.85)
     end
 
-    if self.mg_state ~= MICRO_STATES.mg_cleanup and self.mg_state ~= MICRO_STATES.mg_swap and self.mg_state ~= MICRO_STATES.mg_lose and self.mg_state ~= MICRO_STATES.mg_win then handle_bomb(125, 980) end
+    if self.mg_state ~= MICRO_STATES.mg_cleanup and self.mg_state ~= MICRO_STATES.mg_swap and self.mg_state ~= MICRO_STATES.mg_command then handle_bomb(125, 980) end
 end
