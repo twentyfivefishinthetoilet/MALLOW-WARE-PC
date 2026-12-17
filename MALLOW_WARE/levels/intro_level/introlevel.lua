@@ -7,7 +7,8 @@ IMPORTED_VOYAGE = require("levels.intro_level.microgames.voyage.voyage")
 IMPORTED_BONK = require("levels.intro_level.microgames.odd.odd")
 IMPORTED_PET = require("levels.intro_level.microgames.pet.pet")
 IMPORTED_FIND = require("levels.intro_level.microgames.find.find")
-ALL_MG = {PRESS, VOYAGE, BONK, PET, FIND, }
+-- removed VOYAGE until i get it under control
+ALL_MG = {PRESS, BONK, PET, FIND, }
 
 -- slaps together two paths
 local function img(path)
