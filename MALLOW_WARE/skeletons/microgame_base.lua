@@ -35,7 +35,20 @@ function MICROGAME:new(game_name, command, duration)
         mg_state = MICRO_STATES.mg_init,
         bomb_state = 1,
         init_ran = false,
-        win = false
+        win = false,
+
+        -- AUDIO!
+        win_sfx_path = "PLACEHOLDER",
+        win_sfx = nil,
+
+        lose_sfx_path = "PLACEHOLDER",
+        lose_sfx = nil,
+
+        playing_music_path = "PLACEHOLDER",
+        playing_music = nil,
+
+        mouse_state = 1,
+        mouse_rotation = 0,
     }
 end
 

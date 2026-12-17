@@ -4,17 +4,23 @@ IMPORTED_BACKGROUND_BASE = require("skeletons.background_base")
 IMPORTED_EXTRA_GRAPHICS = require("include.extra_graphics")
 IMPORTED_LEVEL_BASE = require("include.all_levels")
 
+IMPORTED_LEADERBOARD = require("include.leaderboard_system")
+
 -- more random of random numbers
 math.randomseed(os.time())
 
 -- misc
 local color_timer = 0 -- for EXTRA_GRAPHICS.set_rainbow
 
+local current_game_speed = 0
+local previous_game_speed = 0
+
 -- general game states
 local state = "start"
 local level_index = 1
 
 local function start_level()
+    ALL_LEVELS[level_index].game_over_music:stop()
     ALL_LEVELS[level_index]:start()
     state = "playing"
 end
@@ -61,6 +67,7 @@ function love.load()
 
     -- load the current level assets
     ALL_LEVELS[level_index]:load()
+    load_scores()
 end
 
 -- ok so apparently theres this love function called keypressed
@@ -80,6 +87,7 @@ function love.update(dt)
         level:update(dt)
         if level.game_over then
             state = "game_over"
+            add_score(level.points, level.lives, tostring(os.date("%Y-%m-%d %H:%M:%S", os.time())))
         end
     end
 end
@@ -89,12 +97,16 @@ function love.draw()
         ALL_LEVELS[level_index]:draw()
     elseif state == "start" then
         EXTRA_GRAPHICS.better_print("PRESS [SPACE] TO START!!!", 250, 100, "I WANT BIGGER!", {EXTRA_GRAPHICS.set_rainbow(color_timer)})
+        draw_leaderboard(250, 275, color_timer)
     elseif state == "game_over" then
         EXTRA_GRAPHICS.better_print("GAME OVER!", 100, 100, 4, {1,1,1,1})
-        EXTRA_GRAPHICS.better_print("final score: " .. ALL_LEVELS[level_index].points, 100, 175, 3, {1,1,1,1})
-        EXTRA_GRAPHICS.better_print("PRESS [SPACE] TO START!!!", 100, 245, 3, {EXTRA_GRAPHICS.set_rainbow(color_timer)})
+        EXTRA_GRAPHICS.better_print("PRESS [SPACE] TO START!!!", 100, 175, 3, {EXTRA_GRAPHICS.set_rainbow(color_timer)})
+
+        draw_leaderboard(100, 320, color_timer)
+
+        ALL_LEVELS[level_index].game_over_music:play()
     end
 
     -- drew mouse last so it stays on top
-    handle_mouse(1, 0)
+    handle_mouse(ALL_LEVELS[level_index].mouse_handling[1], ALL_LEVELS[level_index].mouse_handling[2])
 end
