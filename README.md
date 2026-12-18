@@ -37,3 +37,9 @@ like i said before, im just prototyping what i want the game to look like. for m
 
 ## ai usage
 i wrote level system and skeletons myself, but i did need some help with the microgames (ex. the shader in FIND! or some logic). i tried to limit the usage as much as i could so i could so i could learn how to do things on my own, and when i did use ai, i learned from it.
+
+## credits
+- intermission / end music were from Pikuniku: https://open.spotify.com/album/3SeBXn9dP4sB58JNB4vUj8?si=WAo5wiAKTMOPk2TmiGc_KQ
+- generic microgame music (the first few seconds of...): https://open.spotify.com/track/2gWCMXR8Qn9Rxqd7TlN0Cv?si=2174fb5b218d4ae6
+- wunkus image link: https://preview.redd.it/high-definition-wunk-v0-ugklev0y5wsd1.jpeg?auto=webp&s=014c1a51c1be27e552f50210045cda8adc7f774c
+- other/notice: i only drew up the assets for the intermission sequence (the guy skipping, the person on the left walking, background assets, and mouse icons). any other sprites or assets i have may used that i have not given credit to belong to their rightful owners. if you're the owner of any audio file, sprite, or anything else, let me know and i will credit you and/or take down the sprite.
